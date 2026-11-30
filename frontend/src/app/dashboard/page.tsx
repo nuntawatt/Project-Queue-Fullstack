@@ -7,27 +7,46 @@ import { JobFilters } from '@/features/jobs/components/job-filters';
 
 export default function DashboardJobsPage() {
   const [statusFilter, setStatusFilter] = useState('');
-  const { data: jobs, isLoading } = useJobs(statusFilter || undefined);
+  const [searchQuery, setSearchQuery] = useState('');
+  const { data: allJobs, isLoading } = useJobs();
 
+  // Status counts based on all jobs in memory
   const statusCounts = useMemo(() => {
-    if (!jobs) return {};
+    if (!allJobs) return {};
     const counts: Record<string, number> = {};
-    for (const job of jobs) {
+    for (const job of allJobs) {
       counts[job.status] = (counts[job.status] ?? 0) + 1;
     }
     return counts;
-  }, [jobs]);
+  }, [allJobs]);
+
+  // Filter by status and search query
+  const filteredJobs = useMemo(() => {
+    if (!allJobs) return [];
+    return allJobs.filter((job) => {
+      const matchesStatus = !statusFilter || job.status === statusFilter;
+      const query = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !query ||
+        job.id.toLowerCase().includes(query) ||
+        job.type.toLowerCase().includes(query) ||
+        job.priority.toLowerCase().includes(query);
+      return matchesStatus && matchesSearch;
+    });
+  }, [allJobs, statusFilter, searchQuery]);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-background">
       <JobFilters
         active={statusFilter}
         onChange={setStatusFilter}
         counts={statusCounts}
-        total={jobs?.length}
+        total={allJobs?.length}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
       />
       <div className="flex-1 overflow-hidden">
-        <JobsTable jobs={jobs ?? []} isLoading={isLoading} />
+        <JobsTable jobs={filteredJobs} isLoading={isLoading} />
       </div>
     </div>
   );

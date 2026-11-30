@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { jobsService } from '@/services/jobs.service';
+import { jobsService } from '../api/jobs.service';
 
 /**
  * ดึงรายการ Job ทั้งหมดจาก API (รองรับการกรองสถานะ)

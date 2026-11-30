@@ -7,15 +7,17 @@ interface MetricCardProps {
   label: string;
   value: number | string;
   sub?: string;
-  accent?: 'default' | 'warning' | 'danger' | 'info';
+  accent?: 'default' | 'warning' | 'danger' | 'info' | 'success';
+  icon?: React.ReactNode;
   className?: string;
 }
 
 const accentStyles = {
-  default: 'text-neutral-900',
-  warning: 'text-amber-600',
-  danger: 'text-red-600',
-  info: 'text-blue-600',
+  default: 'text-foreground',
+  warning: 'text-amber-600 dark:text-amber-400',
+  danger: 'text-red-600 dark:text-red-400',
+  info: 'text-blue-600 dark:text-blue-400',
+  success: 'text-emerald-600 dark:text-emerald-400',
 };
 
 export function MetricCard({
@@ -23,29 +25,43 @@ export function MetricCard({
   value,
   sub,
   accent = 'default',
+  icon,
   className,
 }: MetricCardProps) {
   return (
     <div
       className={cn(
-        'rounded-xl border border-neutral-200/60 bg-white px-4 py-3.5',
-        'transition-shadow duration-200 hover:shadow-sm',
+        'group relative overflow-hidden rounded-xl border border-border bg-card p-3.5 sm:p-4',
+        'transition-all duration-200 hover:border-border/80 hover:shadow-sm',
         className,
       )}
     >
-      <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
-        {label}
-      </p>
-      <p
-        className={cn(
-          'mt-1 text-2xl font-semibold tracking-tight',
-          accentStyles[accent],
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </p>
+        {icon && (
+          <div className="text-muted-foreground/60 transition-colors group-hover:text-muted-foreground">
+            {icon}
+          </div>
         )}
-      >
-        {typeof value === 'number' ? <CountUp value={value} /> : value}
-      </p>
+      </div>
+
+      <div className="mt-2 flex items-baseline gap-2">
+        <div
+          className={cn(
+            'font-mono text-2xl font-bold tracking-tight',
+            accentStyles[accent],
+          )}
+        >
+          {typeof value === 'number' ? <CountUp value={value} /> : value}
+        </div>
+      </div>
+
       {sub && (
-        <p className="mt-1 font-mono text-xs text-neutral-400">{sub}</p>
+        <p className="mt-1 font-mono text-[11px] text-muted-foreground truncate">
+          {sub}
+        </p>
       )}
     </div>
   );

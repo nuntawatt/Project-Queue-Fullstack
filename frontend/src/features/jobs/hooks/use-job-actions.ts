@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { jobsService } from '@/services/jobs.service';
+import { jobsService } from '../api/jobs.service';
 import { toast } from 'sonner';
 import type { CreateJobInput } from '@/types/job.types';
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { metricsService } from '@/services/metrics.service';
+import { metricsService } from '../api/metrics.service';
 import { APP_CONFIG } from '@/lib/constants';
 
 export function useMetrics() {

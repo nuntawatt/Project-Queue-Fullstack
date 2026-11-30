@@ -1,6 +1,1 @@
-import { http } from './api-client';
-import type { MetricsResponse } from '@/types/api.types';
-
-export const metricsService = {
-  get: () => http.get<MetricsResponse>('/metrics').then((r) => r.data),
-};
+export * from '@/features/metrics/api/metrics.service';

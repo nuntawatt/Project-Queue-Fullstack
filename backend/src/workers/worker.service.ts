@@ -156,7 +156,7 @@ export class WorkerService {
         return { success: true };
       } catch (err: unknown) {
         const error = err instanceof Error ? err.message : String(err);
-        job.retries = attempt + 1;
+        job.retries = attempt;
         job.errors.push(`Attempt ${attempt + 1}: ${error}`);
         await this.queue.save(job);
 

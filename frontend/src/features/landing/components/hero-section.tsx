@@ -1,141 +1,211 @@
 'use client';
 
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { Zap, ArrowRight, ExternalLink, Terminal, CheckCircle2, ShieldCheck, Activity, Layers, Copy, Check } from 'lucide-react';
+import { toast } from 'sonner';
 
 const HeroScene = lazy(() =>
   import('./hero-scene').then((m) => ({ default: m.HeroScene })),
 );
 
 export function HeroSection() {
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const sampleSnippet = `// 1. Enqueue job into Redis with high priority
+const job = await queuely.enqueue({
+  type: 'send_email',
+  priority: 'high',
+  payload: {
+    to: 'alex@company.com',
+    subject: 'Monthly Analytics Report'
+  },
+  maxRetries: 3
+});
+
+console.log(\`Job enqueued: \${job.id}\`);`;
+
+  const handleCopyCode = () => {
+    navigator.clipboard.writeText(sampleSnippet);
+    setCopiedCode(true);
+    toast.success('SDK snippet copied');
+    setTimeout(() => setCopiedCode(false), 2000);
+  };
+
   return (
-    <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-neutral-950">
-      {/* Background gradient layer */}
+    <section className="relative min-h-screen overflow-hidden bg-neutral-950 text-white selection:bg-indigo-500/30">
+      {/* Background ambient lighting */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/2 top-1/3 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/20 blur-[120px]" />
-        <div className="absolute right-1/4 top-2/3 h-[400px] w-[400px] rounded-full bg-cyan-500/10 blur-[100px]" />
+        <div className="absolute left-1/2 top-1/4 h-[650px] w-[650px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/15 blur-[140px]" />
+        <div className="absolute right-1/4 top-2/3 h-[450px] w-[450px] rounded-full bg-cyan-500/10 blur-[120px]" />
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent" />
       </div>
 
-      {/* 3D Scene — lazy loaded */}
+      {/* 3D Canvas Scene */}
       <Suspense fallback={null}>
         <HeroScene />
       </Suspense>
 
-      {/* Content overlay */}
-      <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.21, 0.47, 0.32, 0.98] }}
-        >
-          {/* Badge */}
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            <span className="text-xs font-medium text-neutral-300">
-              Open-source job queue infrastructure
-            </span>
+      {/* Top Navbar */}
+      <header className="relative z-20 flex h-16 items-center justify-between border-b border-white/10 px-6 sm:px-12 backdrop-blur-md bg-neutral-950/60">
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="flex size-7 items-center justify-center rounded-lg bg-indigo-600 shadow-sm shadow-indigo-500/50">
+            <Zap className="size-3.5 fill-white text-white" />
           </div>
+          <span className="text-base font-bold tracking-tight text-white">
+            Queuely
+          </span>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-neutral-300">
+          <a href="#features" className="hover:text-white transition-colors">
+            Features
+          </a>
+          <a href="#architecture" className="hover:text-white transition-colors">
+            Architecture
+          </a>
+          <a
+            href="http://localhost:3001/api/docs"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 hover:text-white transition-colors"
+          >
+            <span>Swagger API</span>
+            <ExternalLink className="size-3 text-neutral-400" />
+          </a>
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-neutral-950 shadow-sm transition-all hover:bg-neutral-200"
+          >
+            <span>Open Dashboard</span>
+            <ArrowRight className="size-3" />
+          </Link>
+        </div>
+      </header>
+
+      {/* Content */}
+      <div className="relative z-10 mx-auto max-w-5xl px-6 pt-16 pb-24 text-center">
+        {/* Badge */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 backdrop-blur-sm"
+        >
+          <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
+          <span className="text-xs font-medium text-neutral-300">
+            Enterprise-Grade Distributed Job Queue
+          </span>
         </motion.div>
 
+        {/* Headline */}
         <motion.h1
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.8,
-            delay: 0.1,
-            ease: [0.21, 0.47, 0.32, 0.98],
-          }}
-          className="text-5xl font-bold leading-[1.1] tracking-tight text-white sm:text-6xl lg:text-7xl"
+          transition={{ duration: 0.7, delay: 0.1 }}
+          className="mt-6 text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-6xl lg:text-7xl"
         >
           Distributed job queues,{' '}
-          <span className="bg-gradient-to-r from-indigo-400 via-cyan-400 to-indigo-400 bg-clip-text text-transparent">
-            simplified.
+          <span className="bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
+            engineered for speed.
           </span>
         </motion.h1>
 
+        {/* Subhead */}
         <motion.p
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.8,
-            delay: 0.2,
-            ease: [0.21, 0.47, 0.32, 0.98],
-          }}
-          className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-neutral-400"
+          transition={{ duration: 0.7, delay: 0.2 }}
+          className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-neutral-400 sm:text-lg"
         >
-          Priority scheduling, automatic retries, circuit breakers, and dead
-          letter queues — all with real-time observability. Built for teams that
-          ship fast.
+          Four-tier priority scheduling, automatic exponential backoff, circuit
+          breaker fail-safes, and dead letter queues — all observable via real-time
+          WebSockets.
         </motion.p>
 
+        {/* CTA Buttons */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.8,
-            delay: 0.35,
-            ease: [0.21, 0.47, 0.32, 0.98],
-          }}
-          className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
+          transition={{ duration: 0.7, delay: 0.3 }}
+          className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row"
         >
           <Link
             href="/dashboard"
-            className="group relative inline-flex items-center gap-2 rounded-xl bg-white px-8 py-3.5 text-sm font-semibold text-neutral-900 transition-all hover:shadow-lg hover:shadow-white/10"
+            className="group flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-neutral-950 shadow-lg shadow-white/10 transition-all hover:bg-neutral-100 hover:shadow-white/20 active:scale-95"
           >
-            Open Dashboard
-            <span className="text-neutral-400 transition-transform group-hover:translate-x-0.5">
-              →
-            </span>
+            <span>Launch Dashboard</span>
+            <ArrowRight className="size-4 text-neutral-600 transition-transform group-hover:translate-x-0.5" />
           </Link>
+
           <a
-            href="https://github.com"
+            href="http://localhost:3001/api/docs"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-8 py-3.5 text-sm font-medium text-neutral-300 transition-all hover:border-white/20 hover:bg-white/5"
+            className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-7 py-3.5 text-sm font-medium text-neutral-300 transition-all hover:border-white/20 hover:bg-white/10"
           >
-            View on GitHub
+            <span>API Docs (Swagger)</span>
+            <ExternalLink className="size-3.5 text-neutral-400" />
           </a>
         </motion.div>
 
-        {/* Stats */}
+        {/* Hero Interactive Code / Telemetry Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="mt-14 mx-auto max-w-3xl overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/80 text-left shadow-2xl backdrop-blur-md"
+        >
+          <div className="flex items-center justify-between border-b border-white/10 bg-neutral-950/70 px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <span className="size-3 rounded-full bg-red-500/80" />
+              <span className="size-3 rounded-full bg-amber-500/80" />
+              <span className="size-3 rounded-full bg-emerald-500/80" />
+              <span className="ml-2 font-mono text-xs text-neutral-400">
+                queuely-producer.ts
+              </span>
+            </div>
+
+            <button
+              onClick={handleCopyCode}
+              className="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs text-neutral-400 hover:bg-white/5 hover:text-white transition-colors"
+            >
+              {copiedCode ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3" />}
+              <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+            </button>
+          </div>
+
+          <pre className="overflow-x-auto p-5 font-mono text-xs sm:text-sm text-neutral-300 leading-relaxed">
+            <code>{sampleSnippet}</code>
+          </pre>
+        </motion.div>
+
+        {/* Live metrics strip */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.6 }}
-          className="mt-20 grid grid-cols-3 gap-8 border-t border-white/5 pt-10"
+          transition={{ duration: 1, delay: 0.55 }}
+          className="mt-12 grid grid-cols-2 gap-4 border-t border-white/10 pt-8 sm:grid-cols-4"
         >
           {[
-            { value: '< 50ms', label: 'p99 latency' },
-            { value: '10k+', label: 'jobs/second' },
-            { value: '99.99%', label: 'uptime' },
+            { value: '< 20ms', label: 'Average Enqueue' },
+            { value: '5 Workers', label: 'Concurrency Engine' },
+            { value: '4 Priority', label: 'Sorted Set Tiers' },
+            { value: 'Zero Drop', label: 'Dead Letter Isolation' },
           ].map((stat) => (
-            <div key={stat.label}>
-              <div className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <div key={stat.label} className="p-2">
+              <div className="font-mono text-2xl font-bold text-white sm:text-3xl">
                 {stat.value}
               </div>
-              <div className="mt-1 text-sm text-neutral-500">{stat.label}</div>
+              <div className="mt-1 text-xs text-neutral-400 font-medium">{stat.label}</div>
             </div>
           ))}
         </motion.div>
       </div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
-      >
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="h-8 w-5 rounded-full border border-white/20 p-1"
-        >
-          <div className="h-1.5 w-1.5 rounded-full bg-white/40" />
-        </motion.div>
-      </motion.div>
     </section>
   );
 }

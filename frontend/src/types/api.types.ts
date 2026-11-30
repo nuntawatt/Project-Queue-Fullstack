@@ -16,6 +16,9 @@ export interface MetricsResponse {
     total: number;
     busy: number;
     idle: number;
+    concurrency?: number;
+    pollIntervalMs?: number;
+    activeWorkers?: number;
     workers: WorkerInfo[];
   };
   circuits: Record<string, CircuitInfo>;

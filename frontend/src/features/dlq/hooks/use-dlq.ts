@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { dlqService } from '@/services/dlq.service';
+import { dlqService } from '../api/dlq.service';
 
 export function useDlq() {
   return useQuery({
